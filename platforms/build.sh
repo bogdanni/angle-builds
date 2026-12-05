@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source platforms/config.sh
-PLATFORM=${1:?Specify macos-arm64, macos-x64, windows-x64 or linux-x64}
+PLATFORM=${1:?Specify macos-arm64, macos-x64, windows-x64, linux-x64 or linux-arm64}
 ARGS=''
 PY=python3
 CLANG=clang
@@ -25,8 +25,8 @@ case "$PLATFORM" in
     test -f "/c/Program Files (x86)/Windows Kits/10/Include/$WINDOWS_SDK/um/windows.h"
     ARGS+=" target_cpu=\"x64\" windows_sdk_version=\"$WINDOWS_SDK\" compute_build_timestamp=\"//angle-build-timestamp.py\""
     SUFFIX=dll ;;
-  linux-x64)
-    ARGS+=' target_cpu="x64" use_sysroot=true angle_use_wayland=false'
+  linux-x64|linux-arm64)
+    ARGS+=" target_cpu=\"${PLATFORM#linux-}\" use_sysroot=true angle_use_x11=true angle_use_wayland=true"
     SUFFIX=so ;;
   *) echo "Unknown platform: $PLATFORM" >&2; exit 1 ;;
 esac
@@ -66,6 +66,10 @@ while IFS= read -r patch; do
 done < "$ROOT/platforms/electron-patches/.patches"
 if [[ "$PLATFORM" == linux-* ]]; then
   sudo ./build/install-build-deps.sh --no-prompt --no-arm --no-chromeos-fonts
+fi
+if [[ "$PLATFORM" == linux-arm64 ]]; then
+  # ANGLE's Linux hooks install the x86 sysroots. GN also needs the ARM64 sysroot.
+  "$PY" build/linux/sysroot_scripts/install-sysroot.py --arch=arm64
 fi
 if [[ "$PLATFORM" == windows-* ]]; then
   cp "$ROOT/platforms/build-timestamp.py" angle-build-timestamp.py
@@ -108,6 +112,7 @@ if [[ "$PLATFORM" == windows-* && -f out/Release/d3dcompiler_47.dll ]]; then
 fi
 if [[ "$PLATFORM" == linux-* ]]; then
   third_party/llvm-build/Release+Asserts/bin/llvm-strip --strip-unneeded "$DIST/"*.so
+  cp third_party/wayland/src/COPYING "$DIST/Wayland-LICENSE.txt"
 fi
 cp LICENSE "$DIST/ANGLE-LICENSE.txt"
 cp out/Release/args.gn "$DIST/args.gn"

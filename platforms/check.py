@@ -18,19 +18,21 @@ def require(condition, message):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('platform', choices=['macos-arm64', 'macos-x64', 'linux-x64', 'windows-x64'])
+    parser.add_argument('platform', choices=['macos-arm64', 'macos-x64', 'linux-x64', 'linux-arm64', 'windows-x64'])
     parser.add_argument('directory', type=Path)
     parser.add_argument('--llvm-bin', type=Path, required=True)
     args = parser.parse_args()
     windows = args.platform.startswith('windows')
     mac = args.platform.startswith('macos')
+    arm64 = args.platform.endswith('arm64')
     suffix = '.dll' if windows else '.dylib' if mac else '.so'
     executable = '.exe' if (args.llvm_bin / 'llvm-readobj.exe').exists() else ''
 
     def run(tool, *options):
         return subprocess.check_output([str(args.llvm_bin / (tool + executable)), *map(str, options)], text=True)
 
-    linux_deps = {'ld-linux-x86-64.so.2', 'libc.so.6', 'libdl.so.2', 'libm.so.6',
+    linux_loader = 'ld-linux-aarch64.so.1' if arm64 else 'ld-linux-x86-64.so.2'
+    linux_deps = {linux_loader, 'libc.so.6', 'libdl.so.2', 'libm.so.6',
                   'libpthread.so.0', 'librt.so.1', 'libgcc_s.so.1', 'libX11.so.6',
                   'libXext.so.6', 'libxcb.so.1'}
     windows_deps = {'kernel32.dll', 'user32.dll', 'gdi32.dll', 'advapi32.dll',
@@ -46,7 +48,7 @@ def main():
         options = ['--file-headers', '--needed-libs']
         options += ['--coff-imports'] if windows else ['--macho-version-min'] if mac else ['--version-info']
         data = run('llvm-readobj', *options, library)
-        expected = 'aarch64' if args.platform == 'macos-arm64' else 'x86_64'
+        expected = 'aarch64' if arm64 else 'x86_64'
         require(f'Arch: {expected}\n' in data, f'{library.name}: wrong architecture')
         report.append(data)
         (args.directory / 'binary-report.txt').write_text('\n'.join(report))

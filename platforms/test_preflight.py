@@ -21,11 +21,12 @@ class PreflightTest(unittest.TestCase):
             "is_debug", "is_component_build", "angle_use_static_angle",
             "angle_enable_null", "angle_enable_wgpu", "angle_has_astc_encoder",
             "angle_has_frame_capture", "angle_enable_d3d11_compositor_native_window",
-            "angle_enable_vulkan_validation_layers", "use_clang_modules", "is_cfi",
-            "angle_use_wayland"), "false")
+            "angle_enable_vulkan_validation_layers", "use_clang_modules", "is_cfi"), "false")
         values.update(dict.fromkeys(("is_official_build", "use_thin_lto",
                                      "thin_lto_enable_optimizations",
                                      "enable_stripping", "use_sysroot"), "true"))
+        if platform.startswith("linux-"):
+            values.update(angle_use_x11="true", angle_use_wayland="true", angle_enable_gl="true")
         values.update(chrome_pgo_phase="0",
                       target_cpu=json.dumps(platform.rsplit("-", 1)[1]))
         arguments = [{"name": name, "default": {"value": value}}
@@ -48,20 +49,23 @@ class PreflightTest(unittest.TestCase):
         self.write("effective-args.json", json.dumps(arguments))
 
     def test_platforms(self):
-        for platform in ("macos-arm64", "macos-x64", "linux-x64", "windows-x64"):
+        for platform in ("macos-arm64", "macos-x64", "linux-x64", "linux-arm64", "windows-x64"):
             with self.subTest(platform=platform):
                 self.fixture(platform)
                 self.assertEqual(check(platform, self.directory), [])
 
     def test_overrides_and_missing_settings(self):
-        arguments = self.fixture("linux-x64")
+        arguments = self.fixture("linux-arm64")
         for argument in arguments:
             if argument["name"] == "angle_enable_wgpu":
                 argument["current"] = {"value": "true"}
+            if argument["name"] == "angle_use_wayland":
+                argument["current"] = {"value": "false"}
         arguments = [arg for arg in arguments if arg["name"] != "is_official_build"]
         self.write_arguments(arguments)
-        errors = check("linux-x64", self.directory)
+        errors = check("linux-arm64", self.directory)
         self.assertTrue(any("angle_enable_wgpu" in error for error in errors))
+        self.assertIn("angle_use_wayland: expected true, got false", errors)
         self.assertTrue(any("is_official_build" in error for error in errors))
 
     def test_each_linker_rejects_missing_or_conflicting_lto(self):

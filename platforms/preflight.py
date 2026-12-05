@@ -30,8 +30,9 @@ def check(platform, directory):
     }
     if platform.startswith("macos-"):
         expected["enable_stripping"] = "true"
-    if platform == "linux-x64":
-        expected.update(use_sysroot="true", angle_use_wayland="false")
+    if platform.startswith("linux-"):
+        expected.update(use_sysroot="true", angle_use_x11="true",
+                        angle_use_wayland="true", angle_enable_gl="true")
     errors = []
     for name, value in expected.items():
         actual = values.get(name)
@@ -63,7 +64,7 @@ def check(platform, directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("platform", choices=("macos-arm64", "macos-x64",
-                                             "linux-x64", "windows-x64"))
+                                             "linux-x64", "linux-arm64", "windows-x64"))
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
     errors = check(args.platform, args.directory)

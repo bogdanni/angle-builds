@@ -1,7 +1,7 @@
 # angle-builds
 
-Build ANGLE's EGL and OpenGL ES shared libraries for macOS ARM64, macOS x64,
-Windows x64, and Linux x64 on GitHub Actions. Each build uses the ANGLE source
+Build ANGLE's EGL and OpenGL ES shared libraries for macOS and Linux on ARM64
+and x64, and for Windows x64 on GitHub Actions. Each build uses the ANGLE source
 revision and patches selected by an Electron release.
 
 The output is a set of standalone libraries for applications that load ANGLE
@@ -10,14 +10,14 @@ directly. It does not include Electron.
 ## Run a build
 
 Open **Actions → Build ANGLE → Run workflow** and select the branch to build.
-Under **Platforms to build**, choose **all** or one of the four targets.
+Under **Platforms to build**, choose **all** or a single target.
 
 Leave **publish** unchecked to build and download artifacts without creating a
 release. Once a job succeeds, its archive is available in the run's **Artifacts**
 section. To publish a GitHub release, select **all** and check **publish**.
-The release is created only after all four jobs succeed.
+The release is created only after all build jobs succeed.
 
-Pull requests run all four builds without publishing. Pushing a branch alone
+Pull requests run all builds without publishing. Pushing a branch alone
 does not start a build.
 
 ## Update the Electron version
@@ -25,7 +25,7 @@ does not start a build.
 From the repository root, run:
 
 ```sh
-python3 platforms/pin-electron.py 44.3.0
+python3 platforms/pin-electron.py 44.12.1
 ```
 
 This updates the source pins in `platforms/config.sh` and the vendored Electron
@@ -46,10 +46,11 @@ for the settings and patches to review. Then run the workflow as described above
 | macOS x64 | `angle-macos-x64.tar.gz` |
 | Windows x64 | `angle-windows-x64.zip` |
 | Linux x64 | `angle-linux-x64.tar.gz` |
+| Linux ARM64 | `angle-linux-arm64.tar.gz` |
 
 Each archive contains `libEGL` and `libGLESv2` with the platform's native
-extension, plus `ANGLE-LICENSE.txt`. Windows also includes `d3dcompiler_47.dll`
-when the build produces it.
+extension, plus `ANGLE-LICENSE.txt`. Linux archives also include the Wayland
+license. Windows includes `d3dcompiler_47.dll` when the build produces it.
 
 The accompanying files record how the libraries were built:
 
