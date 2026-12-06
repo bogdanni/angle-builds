@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source platforms/config.sh
-PLATFORM=${1:?Specify macos-arm64, macos-x64, windows-x64, linux-x64 or linux-arm64}
+PLATFORM=${1:?Specify macos-arm64, macos-x64, windows-x64, windows-arm64, linux-x64 or linux-arm64}
 ARGS=''
 PY=python3
 CLANG=clang
@@ -15,7 +15,7 @@ case "$PLATFORM" in
     xcodebuild -version
     ARGS+=" target_cpu=\"${PLATFORM#macos-}\" use_system_xcode=true"
     SUFFIX=dylib ;;
-  windows-x64)
+  windows-x64|windows-arm64)
     export DEPOT_TOOLS_WIN_TOOLCHAIN=0
     CLANG=clang-cl.exe
     INSPECT_LLVM=$(command -v llvm-readobj.exe)
@@ -23,7 +23,7 @@ case "$PLATFORM" in
     INSPECT_EXE=.exe
     command -v python3 >/dev/null || PY=python
     test -f "/c/Program Files (x86)/Windows Kits/10/Include/$WINDOWS_SDK/um/windows.h"
-    ARGS+=" target_cpu=\"x64\" windows_sdk_version=\"$WINDOWS_SDK\" compute_build_timestamp=\"//angle-build-timestamp.py\""
+    ARGS+=" target_cpu=\"${PLATFORM#windows-}\" windows_sdk_version=\"$WINDOWS_SDK\" compute_build_timestamp=\"//angle-build-timestamp.py\""
     SUFFIX=dll ;;
   linux-x64|linux-arm64)
     ARGS+=" target_cpu=\"${PLATFORM#linux-}\" use_sysroot=true angle_use_x11=true angle_use_wayland=true"

@@ -28,6 +28,9 @@ def check(platform, directory):
         "is_cfi": "false",
         "target_cpu": json.dumps(platform.rsplit("-", 1)[1]),
     }
+    windows = platform.startswith("windows-")
+    if windows:
+        expected["angle_enable_d3d11"] = "true"
     if platform.startswith("macos-"):
         expected["enable_stripping"] = "true"
     if platform.startswith("linux-"):
@@ -48,7 +51,6 @@ def check(platform, directory):
     if not optimization or optimization[-1] not in ("-O2", "/O2", "/clang:-O2"):
         errors.append(f"libANGLE: expected effective O2, got {optimization}")
 
-    windows = platform == "windows-x64"
     lto = "/opt:lldlto=2" if windows else "-Wl,--lto-O2"
     for library in ("libEGL", "libGLESv2"):
         flags = (directory / f"{library}-linker-flags.txt").read_text().split()
@@ -64,7 +66,8 @@ def check(platform, directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("platform", choices=("macos-arm64", "macos-x64",
-                                             "linux-x64", "linux-arm64", "windows-x64"))
+                                             "linux-x64", "linux-arm64",
+                                             "windows-x64", "windows-arm64"))
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
     errors = check(args.platform, args.directory)

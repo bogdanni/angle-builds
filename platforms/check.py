@@ -18,7 +18,8 @@ def require(condition, message):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('platform', choices=['macos-arm64', 'macos-x64', 'linux-x64', 'linux-arm64', 'windows-x64'])
+    parser.add_argument('platform', choices=('macos-arm64', 'macos-x64', 'linux-x64', 'linux-arm64',
+                                             'windows-x64', 'windows-arm64'))
     parser.add_argument('directory', type=Path)
     parser.add_argument('--llvm-bin', type=Path, required=True)
     args = parser.parse_args()

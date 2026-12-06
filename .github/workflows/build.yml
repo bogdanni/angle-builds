@@ -13,6 +13,7 @@ on:
           - macos-arm64
           - macos-x64
           - windows-x64
+          - windows-arm64
           - linux-x64
           - linux-arm64
       publish:
@@ -30,14 +31,14 @@ defaults:
 jobs:
   build:
     name: ${{ matrix.platform }}
-    runs-on: ${{ matrix.platform == 'windows-x64' && 'windows-2025' || startsWith(matrix.platform, 'linux-') && 'ubuntu-22.04' || 'macos-15' }}
+    runs-on: ${{ startsWith(matrix.platform, 'windows-') && 'windows-2025' || startsWith(matrix.platform, 'linux-') && 'ubuntu-22.04' || 'macos-15' }}
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
         platform: >-
           ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.platform == 'all')
-              && '["macos-arm64", "macos-x64", "windows-x64", "linux-x64", "linux-arm64"]'
+              && '["macos-arm64", "macos-x64", "windows-x64", "windows-arm64", "linux-x64", "linux-arm64"]'
               || format('["{0}"]', inputs.platform)) }}
     steps:
       - uses: actions/checkout@v7

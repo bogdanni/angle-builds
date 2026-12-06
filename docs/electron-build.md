@@ -55,6 +55,7 @@ Before compilation, the resolved linker flags must select `--lto-O2`, or
 | Vulkan on macOS | Retains the backend and its statically linked loader. Chromium uses a separate shared loader. |
 | Linux display support | Enables both X11 and Wayland. X11 callers can select `EGL_PLATFORM_X11_EXT` explicitly when `WAYLAND_DISPLAY` is set. |
 | Linux ARM64 | Cross-compiles on the Linux x64 runner with the pinned Clang and ARM64 sysroot. |
+| Windows ARM64 | Cross-compiles on the Windows x64 runner with the pinned Clang and Windows SDK. |
 | Windows build timestamp | Uses the ANGLE commit time. Chromium's default official-build timestamp script requires `chrome/VERSION`, which is absent here. |
 | Stripping | Uses upstream macOS stripping and explicitly strips packaged Linux libraries with LLVM. Windows archives omit separate PDB files. |
 

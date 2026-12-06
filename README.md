@@ -1,7 +1,7 @@
 # angle-builds
 
-Build ANGLE's EGL and OpenGL ES shared libraries for macOS and Linux on ARM64
-and x64, and for Windows x64 on GitHub Actions. Each build uses the ANGLE source
+Build ANGLE's EGL and OpenGL ES shared libraries for macOS, Linux, and Windows
+on ARM64 and x64 with GitHub Actions. Each build uses the ANGLE source
 revision and patches selected by an Electron release.
 
 The output is a set of standalone libraries for applications that load ANGLE
@@ -45,6 +45,7 @@ for the settings and patches to review. Then run the workflow as described above
 | macOS ARM64 | `angle-macos-arm64.tar.gz` |
 | macOS x64 | `angle-macos-x64.tar.gz` |
 | Windows x64 | `angle-windows-x64.zip` |
+| Windows ARM64 | `angle-windows-arm64.zip` |
 | Linux x64 | `angle-linux-x64.tar.gz` |
 | Linux ARM64 | `angle-linux-arm64.tar.gz` |
 

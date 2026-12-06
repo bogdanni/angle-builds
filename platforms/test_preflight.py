@@ -25,6 +25,9 @@ class PreflightTest(unittest.TestCase):
         values.update(dict.fromkeys(("is_official_build", "use_thin_lto",
                                      "thin_lto_enable_optimizations",
                                      "enable_stripping", "use_sysroot"), "true"))
+        windows = platform.startswith("windows-")
+        if windows:
+            values["angle_enable_d3d11"] = "true"
         if platform.startswith("linux-"):
             values.update(angle_use_x11="true", angle_use_wayland="true", angle_enable_gl="true")
         values.update(chrome_pgo_phase="0",
@@ -32,7 +35,6 @@ class PreflightTest(unittest.TestCase):
         arguments = [{"name": name, "default": {"value": value}}
                      for name, value in values.items()]
         self.write_arguments(arguments)
-        windows = platform == "windows-x64"
         self.write("compiler-flags.txt", "-flto=thin /O2 /clang:-O2" if windows
                    else "-flto=thin -O2")
         linker = "/opt:lldlto=2" if windows else "-Wl,--lto-O2"
@@ -49,7 +51,8 @@ class PreflightTest(unittest.TestCase):
         self.write("effective-args.json", json.dumps(arguments))
 
     def test_platforms(self):
-        for platform in ("macos-arm64", "macos-x64", "linux-x64", "linux-arm64", "windows-x64"):
+        for platform in ("macos-arm64", "macos-x64", "linux-x64", "linux-arm64",
+                         "windows-x64", "windows-arm64"):
             with self.subTest(platform=platform):
                 self.fixture(platform)
                 self.assertEqual(check(platform, self.directory), [])
@@ -70,7 +73,8 @@ class PreflightTest(unittest.TestCase):
 
     def test_each_linker_rejects_missing_or_conflicting_lto(self):
         for platform, flag in (("linux-x64", "-Wl,--lto-O"),
-                               ("windows-x64", "/opt:lldlto=")):
+                               ("windows-x64", "/opt:lldlto="),
+                               ("windows-arm64", "/opt:lldlto=")):
             for library in ("libEGL", "libGLESv2"):
                 for flags in ("", flag + "0", flag + "2 " + flag + "0"):
                     with self.subTest(platform=platform, library=library, flags=flags):
@@ -78,6 +82,15 @@ class PreflightTest(unittest.TestCase):
                         self.write(f"{library}-linker-flags.txt", flags)
                         self.assertTrue(any(library in error
                                             for error in check(platform, self.directory)))
+
+    def test_windows_arm64_requires_d3d11(self):
+        arguments = self.fixture("windows-arm64")
+        for argument in arguments:
+            if argument["name"] == "angle_enable_d3d11":
+                argument["current"] = {"value": "false"}
+        self.write_arguments(arguments)
+        self.assertIn("angle_enable_d3d11: expected true, got false",
+                      check("windows-arm64", self.directory))
 
     def test_command_failure_report(self):
         self.fixture("linux-x64")
