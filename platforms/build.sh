@@ -13,7 +13,7 @@ case "$PLATFORM" in
     export DEVELOPER_DIR="/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
     test -d "$DEVELOPER_DIR"
     xcodebuild -version
-    ARGS+=" target_cpu=\"${PLATFORM#macos-}\" use_system_xcode=true"
+    ARGS+=" target_cpu=\"${PLATFORM#macos-}\" use_system_xcode=true enable_dsyms=false"
     SUFFIX=dylib ;;
   windows-x64|windows-arm64)
     export DEPOT_TOOLS_WIN_TOOLCHAIN=0

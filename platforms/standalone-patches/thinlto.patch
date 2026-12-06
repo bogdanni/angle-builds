@@ -1,6 +1,6 @@
 --- a/BUILD.gn
 +++ b/BUILD.gn
-@@ -1457,6 +1457,12 @@
+@@ -1457,6 +1457,16 @@
        ":gl_prototypes",
      ]
  
@@ -8,18 +8,25 @@
 +    if (is_official_build) {
 +      suppressed_configs += [ "//build/config/compiler:thinlto_optimize_default" ]
 +      configs += [ "//build/config/compiler:thinlto_optimize_max" ]
++      if (is_mac) {
++        # Exclude temporary ThinLTO object paths from LLD's UUID hash.
++        ldflags = [ "-Wl,-S" ]
++      }
 +    }
 +
      if (angle_enable_cl) {
        sources += libglesv2_cl_sources
      }
-@@ -1573,6 +1579,10 @@
+@@ -1573,6 +1583,13 @@
        ":debug_annotations_config",
        ":library_name_config",
      ]
 +    if (is_official_build && invoker.target_type == "angle_shared_library") {
 +      suppressed_configs += [ "//build/config/compiler:thinlto_optimize_default" ]
 +      configs += [ "//build/config/compiler:thinlto_optimize_max" ]
++      if (is_mac) {
++        ldflags = [ "-Wl,-S" ]
++      }
 +    }
      deps += [ ":includes" ]
    }

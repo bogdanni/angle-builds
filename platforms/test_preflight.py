@@ -26,6 +26,8 @@ class PreflightTest(unittest.TestCase):
                                      "thin_lto_enable_optimizations",
                                      "enable_stripping", "use_sysroot"), "true"))
         windows = platform.startswith("windows-")
+        if platform.startswith("macos-"):
+            values["enable_dsyms"] = "false"
         if windows:
             values["angle_enable_d3d11"] = "true"
         if platform.startswith("linux-"):
@@ -39,7 +41,7 @@ class PreflightTest(unittest.TestCase):
                    else "-flto=thin -O2")
         linker = "/opt:lldlto=2" if windows else "-Wl,--lto-O2"
         if platform.startswith("macos-"):
-            linker += " -Wcrl,strip,-x,-S"
+            linker += " -Wl,-S -Wcrl,strip,-x,-S"
         for library in ("libEGL", "libGLESv2"):
             self.write(f"{library}-linker-flags.txt", linker)
         return arguments
@@ -107,8 +109,9 @@ class PreflightTest(unittest.TestCase):
         self.write("compiler-flags.txt", "-O2 -O0")
         self.write("libEGL-linker-flags.txt", "-Wl,--lto-O2")
         errors = check("macos-arm64", self.directory)
-        self.assertEqual(len(errors), 3)
-        self.assertTrue(any("stripping" in error for error in errors))
+        self.assertEqual(len(errors), 4)
+        self.assertIn("libEGL: missing macOS stripping flag -Wl,-S", errors)
+        self.assertIn("libEGL: missing macOS stripping flag -Wcrl,strip,-x,-S", errors)
 
 
 if __name__ == "__main__":

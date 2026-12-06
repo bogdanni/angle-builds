@@ -29,10 +29,11 @@ def check(platform, directory):
         "target_cpu": json.dumps(platform.rsplit("-", 1)[1]),
     }
     windows = platform.startswith("windows-")
+    macos = platform.startswith("macos-")
     if windows:
         expected["angle_enable_d3d11"] = "true"
-    if platform.startswith("macos-"):
-        expected["enable_stripping"] = "true"
+    if macos:
+        expected.update(enable_stripping="true", enable_dsyms="false")
     if platform.startswith("linux-"):
         expected.update(use_sysroot="true", angle_use_x11="true",
                         angle_use_wayland="true", angle_enable_gl="true")
@@ -58,8 +59,10 @@ def check(platform, directory):
                   if flag.startswith(("-Wl,--lto-O", "/opt:lldlto="))]
         if not levels or any(flag != lto for flag in levels):
             errors.append(f"{library}: expected {lto}, got {levels}")
-        if platform.startswith("macos-") and "-Wcrl,strip,-x,-S" not in flags:
-            errors.append(f"{library}: missing macOS stripping flags")
+        if macos:
+            for flag in ("-Wl,-S", "-Wcrl,strip,-x,-S"):
+                if flag not in flags:
+                    errors.append(f"{library}: missing macOS stripping flag {flag}")
     return errors
 
 
